@@ -18,6 +18,17 @@ class LoginRecord:
         self.proxy_host = proxy_host
         self.proxy_user = proxy_user
 
+    # do not persist or restore password in pickle state
+    def __reduce__(self):
+        return (LoginRecord, (self.host, self.user, '', self.use_password_suffix,
+                              self.proxy_host, self.proxy_user))
+
+    def __setstate__(self, state):
+        if isinstance(state, dict):
+            state.pop('password', None)
+            state['password'] = ''
+        self.__dict__.update(state or {})
+
     # copy new record
     def duplicate(self):
         record = None
